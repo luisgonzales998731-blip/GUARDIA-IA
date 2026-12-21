@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GUARDIA IA | Evaluación de riesgos</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="shield">⬡</span><div><b>GUARDIA IA</b><small>GLOBAL AI RISK & ASSURANCE</small></div></div>
+  <span class="tag">PROTOTIPO 0.1</span>
+</header>
+<main>
+<section class="hero">
+  <div class="eyebrow">SEGURIDAD · CONFIANZA · RESPONSABILIDAD</div>
+  <h1>La inteligencia artificial debe avanzar <em>bajo supervisión.</em></h1>
+  <p>Evalúa controles, identifica áreas de riesgo y crea un plan de mejora documentado. Esta evaluación inicial no certifica la seguridad del sistema.</p>
+</section>
+<section class="panel">
+  <h2>Nueva evaluación</h2>
+  <form id="assessment">
+    <div class="grid">
+      <label>Nombre del sistema<input id="system_name" required minlength="2" placeholder="Ej. Asistente de atención"></label>
+      <label>Organización<input id="organization" placeholder="Empresa o equipo"></label>
+    </div>
+    <label>Propósito y uso previsto<textarea id="purpose" required minlength="10" placeholder="Describe qué hace la IA, quién la utiliza y qué decisiones puede influir."></textarea></label>
+    <label>Contexto de despliegue<textarea id="deployment_context" placeholder="Usuarios, países, sector, integraciones y nivel de autonomía."></textarea></label>
+    <h3>Controles y salvaguardas</h3>
+    <p class="hint">Responde según evidencia disponible. Si no sabes, elige “No se sabe”.</p>
+    <div id="questions" class="questions">Cargando controles…</div>
+    <button type="submit">Evaluar riesgos</button>
+  </form>
+</section>
+<section id="output" class="panel hidden" aria-live="polite"></section>
+</main>
+<footer>GUARDIA IA · Proyecto abierto de interés público · No sustituye auditorías especializadas.</footer>
+<script src="/static/app.js"></script>
+</body></html>
