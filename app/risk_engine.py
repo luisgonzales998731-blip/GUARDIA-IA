@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from uuid import uuid4
 from app.risk_catalog import QUESTIONS
 from app.schemas import AssessmentRequest
 
@@ -13,11 +14,18 @@ def assess(payload: AssessmentRequest):
     results = []
     total = 0
     max_score = 0
+    answered = 0
     for q in QUESTIONS:
         answer = payload.answers.get(q["id"], "unknown")
         weight = WEIGHTS[answer]
         if weight is None:
+            results.append({
+                "question_id": q["id"], "domain": q["domain"], "question": q["question"],
+                "answer": answer, "severity": "not_applicable",
+                "recommendation": "Documentar la justificación de por qué este control no aplica."
+            })
             continue
+        answered += 1
         total += weight
         max_score += 3
         if weight >= 2:
@@ -35,6 +43,7 @@ def assess(payload: AssessmentRequest):
         })
 
     score = round((total / max_score) * 100) if max_score else 0
+    coverage = round((answered / len(QUESTIONS)) * 100) if QUESTIONS else 0
     if score >= 60:
         band = "Elevado"
     elif score >= 30:
@@ -43,7 +52,7 @@ def assess(payload: AssessmentRequest):
         band = "Inicial"
 
     return {
-        "assessment_id": "GIA-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
+        "assessment_id": "GIA-" + uuid4().hex[:12].upper(),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "system": {
             "name": payload.system_name,
@@ -54,12 +63,16 @@ def assess(payload: AssessmentRequest):
         },
         "indicative_risk_score": score,
         "indicative_risk_band": band,
-        "interpretation": "Puntuación orientativa basada en respuestas declaradas; no es una certificación ni una predicción de incidentes.",
+        "answer_coverage_percent": coverage,
+        "controls_total": len(QUESTIONS),
+        "controls_assessed": answered,
+        "interpretation": "Resultado orientativo de autoevaluación según respuestas declaradas. No es certificación, auditoría independiente ni predicción de incidentes. Las respuestas sin evidencia deben verificarse.",
         "human_review_required": True,
         "results": results,
         "next_steps": [
             "Verificar cada respuesta con evidencia verificable.",
-            "Priorizar riesgos altos y asignar responsables y fechas.",
+            "Priorizar hallazgos altos y asignar responsables y fechas.",
+            "Justificar los controles marcados como no aplicables.",
             "Consultar especialistas sectoriales y requisitos legales locales.",
             "Repetir la evaluación después de cambios o incidentes."
         ]
